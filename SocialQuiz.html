@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Vocabulary Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f5f7ff; margin: 0; }
+        .hidden { display: none; }
+        .option-btn { transition: all 0.2s; border: 2px solid #f1f5f9; }
+        .option-btn:hover { border-color: #6366f1; background-color: #f8fafc; }
+        .correct { background-color: #ecfdf5 !important; border-color: #10b981 !important; color: #065f46 !important; }
+        .wrong { background-color: #fef2f2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+    </style>
+</head>
+<body>
+
+    <!-- WELCOME SCREEN -->
+    <div id="welcome-screen" class="min-h-screen flex items-center justify-center p-6">
+        <div class="bg-white p-10 rounded-[2.5rem] shadow-2xl max-w-md w-full text-center border border-slate-100">
+            <div class="w-20 h-20 bg-indigo-600 rounded-3xl mx-auto flex items-center justify-center text-white mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            </div>
+            <h1 class="text-3xl font-black text-slate-800 mb-2">Social Media Quiz</h1>
+            <p class="text-slate-500 mb-8">B1 Level Vocabulary Practice</p>
+            <input type="text" id="student-name" placeholder="Enter Your Name" class="w-full p-4 bg-slate-50 rounded-2xl mb-4 border-2 border-slate-100 outline-none focus:border-indigo-500 font-semibold">
+            <button onclick="startQuiz()" class="w-full bg-indigo-600 text-white p-4 rounded-2xl font-black shadow-lg hover:bg-indigo-700 transition-all">Start Quiz</button>
+        </div>
+    </div>
+
+    <!-- QUIZ SCREEN -->
+    <div id="quiz-screen" class="min-h-screen hidden flex flex-col items-center justify-center p-6">
+        <div class="max-w-2xl w-full">
+            <div class="mb-6 flex justify-between items-center px-4">
+                <span id="progress-text" class="font-black text-indigo-500 uppercase text-xs tracking-widest">Question 1 of 20</span>
+                <span id="score-text" class="font-black text-slate-400">Score: 0</span>
+            </div>
+            <div class="bg-white p-8 md:p-12 rounded-[2.5rem] shadow-xl border border-slate-100">
+                <h2 id="question-text" class="text-2xl font-bold text-slate-800 mb-8 leading-tight">Question goes here?</h2>
+                <div id="options-container" class="grid gap-3">
+                    <!-- Options injected here -->
+                </div>
+                <button id="next-btn" onclick="goToNextQuestion()" class="hidden mt-8 w-full bg-slate-900 text-white p-5 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-slate-800 transition-all">
+                    Next Question
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="min-h-screen hidden flex items-center justify-center p-6 text-center">
+        <div class="bg-white p-12 rounded-[3rem] shadow-2xl max-w-md w-full border border-indigo-50">
+            <div class="w-24 h-24 bg-amber-100 rounded-full flex items-center justify-center text-amber-500 mx-auto mb-6">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            </div>
+            <h2 id="final-score-text" class="text-4xl font-black text-slate-800 mb-8">Score: 0/20</h2>
+            <button onclick="location.reload()" class="w-full bg-slate-900 text-white p-5 rounded-2xl font-black flex items-center justify-center gap-2 hover:bg-slate-800">
+                Try Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const VOCAB_DATA = [
+            { question: "What do you call the list of latest posts that you see when you open an app?", answer: "The feed" },
+            { question: "What's the name of the symbol used to categorize posts by topic?", answer: "A hashtag" },
+            { question: "What do you call someone who has a lot of followers and affects their opinions?", answer: "An influencer" },
+            { question: "What do you call it when you mention someone in a post or photo using their name?", answer: "Tagging" },
+            { question: "What's the term for a post or video that spreads very quickly across the internet?", answer: "Viral" },
+            { question: "What do you call the short text about yourself on your profile page?", answer: "A bio" },
+            { question: "What do you call it when you stop following someone's updates?", answer: "Unfollowing" },
+            { question: "What's the name of the small image that represents you on social media?", answer: "A profile picture" },
+            { question: "What do you call the temporary posts that disappear after 24 hours?", answer: "Stories" },
+            { question: "What do you call a private message sent directly to one person?", answer: "A DM (Direct Message)" },
+            { question: "What do you call it when you move your finger up or down to see more content?", answer: "Scrolling" },
+            { question: "What's the name for the information about how many people liked or saw your post?", answer: "Analytics" },
+            { question: "What do you call a person who posts mean things to upset people on purpose?", answer: "A troll" },
+            { question: "What do you call it when you send someone else's post to your own followers?", answer: "Sharing or Reposting" },
+            { question: "What do you call the act of looking at someone's old photos and posts for a long time?", answer: "Stalking" },
+            { question: "What do you call the notification you get when someone likes your post?", answer: "An alert" },
+            { question: "What's the term for when you are online but don't post anything yourself?", answer: "Lurking" },
+            { question: "What do you call a live video broadcast on a social media platform?", answer: "A live stream" },
+            { question: "What do you call the group of people who choose to see your updates?", answer: "Followers" },
+            { question: "What's the term for the total number of likes, comments, and shares on a post?", answer: "Engagement" }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let studentName = "";
+        let isAnswered = false;
+
+        function startQuiz() {
+            const nameInput = document.getElementById('student-name');
+            if (!nameInput.value.trim()) {
+                alert("Please enter your name first!");
+                return;
+            }
+            studentName = nameInput.value;
+            document.getElementById('welcome-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            isAnswered = false;
+            const q = VOCAB_DATA[currentIndex];
+            document.getElementById('question-text').innerText = q.question;
+            document.getElementById('progress-text').innerText = `Question ${currentIndex + 1} of 20`;
+            document.getElementById('score-text').innerText = `Score: ${score}`;
+            document.getElementById('next-btn').classList.add('hidden');
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+
+            // Generate options
+            const correct = q.answer;
+            const others = VOCAB_DATA
+                .filter(item => item.answer !== correct)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3)
+                .map(item => item.answer);
+            
+            const allOptions = [correct, ...others].sort(() => Math.random() - 0.5);
+
+            allOptions.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn p-5 rounded-2xl font-bold text-left bg-white';
+                btn.innerText = opt;
+                btn.onclick = () => selectAnswer(btn, opt);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(btn, selected) {
+            if (isAnswered) return;
+            isAnswered = true;
+            const correct = VOCAB_DATA[currentIndex].answer;
+
+            if (selected === correct) {
+                btn.classList.add('correct');
+                score++;
+            } else {
+                btn.classList.add('wrong');
+                // Show the correct one
+                const btns = document.querySelectorAll('.option-btn');
+                btns.forEach(b => {
+                    if (b.innerText === correct) b.classList.add('correct');
+                });
+            }
+
+            document.getElementById('score-text').innerText = `Score: ${score}`;
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        function goToNextQuestion() {
+            if (currentIndex < VOCAB_DATA.length - 1) {
+                currentIndex++;
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score-text').innerText = `Score: ${score}/20`;
+            
+            // Save to local log for the teacher
+            const log = {
+                name: studentName,
+                score: score,
+                date: new Date().toLocaleString()
+            };
+            const existing = JSON.parse(localStorage.getItem('quiz_logs') || '[]');
+            existing.push(log);
+            localStorage.setItem('quiz_logs', JSON.stringify(existing));
+        }
+    </script>
+</body>
+</html>
